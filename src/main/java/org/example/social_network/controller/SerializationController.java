@@ -53,10 +53,10 @@ public final class SerializationController {
         int targetVersion = 3;
         if (res.get() == btnV2) {
             targetVersion = 2;
-            GenericDialog.showAlert("Внимание! При экспорте в v2 поле 'заметка' будет потеряно.");
+            GenericDialog.showAlert("При экспорте в v2 поле 'заметка' будет потеряно.");
         } else if (res.get() == btnV1) {
             targetVersion = 1;
-            GenericDialog.showAlert("Внимание! При экспорте в v1 поля 'рейтинг' и 'заметка' будут потеряны.");
+            GenericDialog.showAlert("При экспорте в v1 поля 'рейтинг' и 'заметка' будут потеряны.");
         }
 
         File file = chooseFile(stage, "Экспорт данных (v" + targetVersion + ")", true);
@@ -87,7 +87,6 @@ public final class SerializationController {
 
         Serializer<SocialNetworkData> serializer = resolveSerializer(file);
 
-        // Функция-коллбэк для запроса у пользователя согласия на миграцию (запускается в JavaFX-потоке)
         BiFunction<Integer, Integer, Boolean> askMigration = (from, to) -> {
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle("Миграция данных");
@@ -109,7 +108,7 @@ public final class SerializationController {
             GenericDialog.showAlert("Ошибка импорта:\n" + e.getMessage());
         }
     }
-
+    
     private Serializer<SocialNetworkData> resolveSerializer(File file) {
         String name = file.getName().toLowerCase();
         for (Serializer<SocialNetworkData> s : serializers) {

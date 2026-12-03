@@ -19,9 +19,7 @@ public final class BinSocialSerializer implements Serializer<SocialNetworkData> 
             throw new IOException("Неподдерживаемая целевая версия для сохранения: " + targetVersion);
         }
 
-        SocialNetworkData toWrite = (targetVersion < SocialNetworkData.CURRENT_VERSION)
-                ? MigrationManager.createDowngradedCopy(data, targetVersion)
-                : data;
+        SocialNetworkData toWrite = (targetVersion < SocialNetworkData.CURRENT_VERSION) ? MigrationManager.createDowngradedCopy(data, targetVersion) : data;
 
         toWrite.setTargetVersion(targetVersion);
         try (ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(Files.newOutputStream(file)))) {

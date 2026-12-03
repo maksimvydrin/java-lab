@@ -93,7 +93,6 @@ class MigrationTest {
         data.setProfiles(new Profile[]{ originalProfile });
 
         serializer.save(data, file, 1);
-        // Исходный объект в памяти не должен испортиться
         assertEquals(7.5, originalProfile.getRating());
         assertEquals("Заметка", originalProfile.getNote());
 

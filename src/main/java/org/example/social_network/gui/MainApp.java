@@ -71,6 +71,7 @@ public class MainApp extends javafx.application.Application {
 
     private ConfigurableApplicationContext springContext;
     private SocialNetworkService service;
+    private boolean isSyncing = false;
 
     @Override
     public void init() {
@@ -94,6 +95,7 @@ public class MainApp extends javafx.application.Application {
 
         service.addChangeListener(() -> Platform.runLater(this::syncFromService));
         syncFromService();
+        initStoreSync();
 
         Button addButton = new Button("Добавить");
         Button loadButton = new Button("Загрузить CSV");
@@ -282,6 +284,7 @@ public class MainApp extends javafx.application.Application {
         }
 
         entityController.edit(stage, selected);
+        service.getStore().notifyChanged();
         refreshTable();
     }
 
@@ -364,12 +367,34 @@ public class MainApp extends javafx.application.Application {
     }
 
 
+    private void initStoreSync() {
+        javafx.collections.ListChangeListener<Object> pushToStore = change -> {
+            if (isSyncing) return;
+            isSyncing = true;
+            try {
+                service.getStore().replaceAll(profiles, communities, deleted, friendships);
+            } finally {
+                isSyncing = false;
+            }
+        };
+        profiles.addListener(pushToStore);
+        communities.addListener(pushToStore);
+        deleted.addListener(pushToStore);
+        friendships.addListener(pushToStore);
+    }
+
     private void syncFromService() {
-        var store = service.getStore();
-        profiles.setAll(store.getProfiles());
-        communities.setAll(store.getCommunities());
-        deleted.setAll(store.getDeletedProfiles());
-        friendships.setAll(store.getFriendships());
-        refreshTable();
+        if (isSyncing) return;
+        isSyncing = true;
+        try {
+            var store = service.getStore();
+            profiles.setAll(store.getProfiles());
+            communities.setAll(store.getCommunities());
+            deleted.setAll(store.getDeletedProfiles());
+            friendships.setAll(store.getFriendships());
+            refreshTable();
+        } finally {
+            isSyncing = false;
+        }
     }
 }

@@ -28,7 +28,7 @@ public final class JsonSocialSerializer implements Serializer<SocialNetworkData>
             throw new IOException("Неподдерживаемая целевая версия для сохранения: " + targetVersion);
         }
 
-        ObjectNode root = mapper.valueToTree(data);
+        ObjectNode root = mapper.valueToTree(data); //?
         int current = SocialNetworkData.CURRENT_VERSION;
 
         while (current > targetVersion) {
