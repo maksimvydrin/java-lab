@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-public class    SocialNetworkRestController {
+public class SocialNetworkRestController {
 
     private final SocialNetworkService service;
 
